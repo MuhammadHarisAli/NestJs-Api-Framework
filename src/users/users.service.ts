@@ -4,6 +4,8 @@ import { ILike, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { ApiResponse } from './interfaces/api-response.interface';
+import { UserResponse } from './interfaces/user-response.interface';
 
 @Injectable()
 export class UsersService {
@@ -37,14 +39,18 @@ export class UsersService {
         };
     }
 
-    async findOne(id: number) {
+    async findOne(id: number): Promise<UserResponse> {
         const user = await this.userRepository.findOne({
             where: { id },
         });
         if (!user) {
             throw new NotFoundException(`User with ID ${id} not found`);
         }
-        return user;
+        return {
+            id: user.id,
+            name: user.name,
+            email: user.email,
+        };
     }
 
     async create(dto: CreateUserDto) {
